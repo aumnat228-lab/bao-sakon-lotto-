@@ -63,7 +63,11 @@
     }
     .result-box {
       background: #090d1a; border: 1px solid #334155; border-radius: 14px;
-      padding: 14px; font-size: 14px; line-height: 1.6; color: #e2e8f0; margin-top: 10px;
+      padding: 14px; font-size: 14px; line-height: 1.65; color: #e2e8f0; margin-top: 10px;
+    }
+    .formula-tag {
+      display: inline-block; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px;
     }
     .hidden { display: none; }
   </style>
@@ -86,8 +90,8 @@
 
   <div id="sec-lotto" class="card">
     <div class="input-row">
-      <input type="text" id="prev6" maxlength="6" placeholder="รางวัลที่ 1 (6 หลัก)" value="423224">
-      <input type="text" id="prev2" maxlength="2" placeholder="2 ตัวล่าง" value="85" style="max-width:110px;">
+      <input type="text" id="prev6" maxlength="6" placeholder="รางวัลที่ 1 (6 หลัก)" value="645654">
+      <input type="text" id="prev2" maxlength="2" placeholder="2 ตัวล่าง" value="06" style="max-width:110px;">
     </div>
 
     <div class="option-panel">
@@ -139,16 +143,27 @@
     const drawSum = draws.reduce((s, el) => s + Number(el.dataset.mod || 0), 0);
     const d = p6.split('').map(Number);
     const t = p2.split('').map(Number);
+
+    // สูตรใหม่: หลักร้อย (d[3]) + หลักหน่วย (d[5]) ของรางวัลที่ 1
+    const hundred = d[3];
+    const unit = d[5];
+    const huRaw = hundred + unit;
+    const huDigit = huRaw % 10;
+
     const s1 = (d[0] + d[2] + t[1] + daySum + drawSum) % 10;
     const s2 = (d[3] + d[4] + t[0] + 1 + daySum) % 10;
     const s3 = (d[1] + d[5] + 3 + drawSum) % 10;
+
     const dayText = days.length ? days.map(el => el.dataset.label).join(', ') : 'ไม่ได้เลือกวัน';
     const drawText = draws.length ? draws.map(el => el.dataset.label).join(', ') : 'ไม่ได้เลือกงวด';
+
     document.getElementById('lotto-out').innerHTML =
+      `<div class="formula-tag">สูตรร้อย + หน่วย: ${hundred} + ${unit} = ${huRaw} → เด่น <b>${huDigit}</b></div><br>` +
       `<b>เงื่อนไข:</b> ${dayText} • ${drawText}<br>` +
-      `<b>เลขเด่น:</b> <span style="color:#fbbf24;font-size:18px;font-weight:700;">${s1} - ${s2} - ${s3}</span><br>` +
+      `<b>เลขเด่นรวม:</b> <span style="color:#fbbf24;font-size:18px;font-weight:700;">${huDigit} | ${s1} - ${s2} - ${s3}</span><br>` +
+      `<b>คู่เด่นติดสูตร (${huDigit}):</b> <span style="color:#38bdf8;font-weight:600;">${huDigit}${s1}, ${huDigit}${s2}, ${huDigit}${s3}, ${s2}${huDigit}</span><br>` +
       `<b>2 ตัว:</b> ${s1}${s2}, ${s2}${s1}, ${s1}${s3}, ${s2}${s3}<br>` +
-      `<b>3 ตัว:</b> ${s1}${s2}${s3} / ${s3}${s2}${s1}`;
+      `<b>3 ตัว:</b> ${huDigit}${s1}${s2}, ${s1}${s2}${s3} / ${s3}${s2}${s1}`;
   }
   function calcDream() {
     const txt = document.getElementById('dream-input').value.trim();
