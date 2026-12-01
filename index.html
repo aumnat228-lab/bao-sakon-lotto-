@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BAO SAKON AI - บ่าวสกล AI</title>
+  <meta name="theme-color" content="#090c18" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.22), transparent 45%),
+                  radial-gradient(circle at 85% 25%, rgba(14, 165, 233, 0.18), transparent 45%),
+                  linear-gradient(180deg, #070913 0%, #0d1226 55%, #140f26 100%);
+      color: #f8fafc; display: flex; flex-direction: column; align-items: center;
+      padding-bottom: 85px;
+    }
+    .container { width: 100%; max-width: 440px; padding: 14px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .brand-title { font-size: 18px; font-weight: 700; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .pill-btn {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 20px;
+      padding: 6px 12px; font-size: 12px; font-weight: 500; color: #e2e8f0; cursor: pointer;
+    }
+    .pill-btn.active { border: 1.5px solid #f59e0b; background: rgba(245, 158, 11, 0.15); color: #fcd34d; font-weight: 600; }
+    .hero-title {
+      text-align: center; font-size: 30px; font-weight: 700; margin: 14px 0 2px;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { text-align: center; font-size: 20px; font-weight: 600; color: #38bdf8; margin-bottom: 18px; }
+    .card {
+      background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(139, 92, 246, 0.55); border-radius: 20px;
+      padding: 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.5); margin-bottom: 14px;
+    }
+    .big-btn {
+      width: 100%; border: none; border-radius: 16px; padding: 14px; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-gold { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color: #1e1b08; }
+    .btn-cyan { background: linear-gradient(180deg, #38bdf8 0%, #0d9488 100%); color: #062024; }
+    .option-panel { background: #0b1020; border: 1px solid #334155; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .option-title { font-size: 13px; font-weight: 700; color: #fcd34d; margin-bottom: 8px; }
+    .day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .day-check {
+      display: flex; align-items: center; gap: 6px; background: #131c33; border: 1px solid #283548;
+      border-radius: 10px; padding: 6px 8px; font-size: 12px; color: #e2e8f0; cursor: pointer;
+    }
+    .day-check input { accent-color: #f59e0b; width: 15px; height: 15px; }
+    .draw-row { display: flex; gap: 8px; }
+    .draw-check {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: #131c33; border: 1px solid #38bdf8; border-radius: 10px;
+      padding: 7px 8px; font-size: 12px; font-weight: 600; color: #bae6fd; cursor: pointer;
+    }
+    .draw-check input { accent-color: #38bdf8; width: 15px; height: 15px; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type="text"], textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #475569;
+      font-size: 15px; outline: none; background: #090d1a; color: #f8fafc;
+    }
+    .result-box {
+      background: #090d1a; border: 1px solid #334155; border-radius: 14px;
+      padding: 14px; font-size: 14px; line-height: 1.6; color: #e2e8f0; margin-top: 10px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <div>
+      <div class="brand-title">BAO SAKON AI</div>
+      <div class="brand-sub">เสี่ยงโชคลุ้นโชค • bao-sakon-lotto</div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="pill-btn active" id="tab-lotto-btn" onclick="showSection('lotto')">คำนวนหวย</button>
+      <button class="pill-btn" id="tab-dream-btn" onclick="showSection('dream')">ทำนายฝัน</button>
+    </div>
+  </div>
+
+  <div class="hero-title">BAO SAKON AI</div>
+  <div class="hero-sub">เสี่ยงโชคลุ้นโชค</div>
+
+  <div id="sec-lotto" class="card">
+    <div class="input-row">
+      <input type="text" id="prev6" maxlength="6" placeholder="รางวัลที่ 1 (6 หลัก)" value="423224">
+      <input type="text" id="prev2" maxlength="2" placeholder="2 ตัวล่าง" value="85" style="max-width:110px;">
+    </div>
+
+    <div class="option-panel">
+      <div class="option-title">เลือกวันหวยออก</div>
+      <div class="day-grid">
+        <label class="day-check"><input type="checkbox" class="day-cb" data-label="จันทร์" data-mod="1"><span>วันจันทร์</span></label>
+        <label class="day-check"><input type="checkbox" class="day-cb" data-label="อังคาร" data-mod="2" checked><span>วันอังคาร</span></label>
+        <label class="day-check"><input type="checkbox" class="day-cb" data-label="พุธ" data-mod="3"><span>วันพุธ</span></label>
+        <label class="day-check"><input type="checkbox" class="day-cb" data-label="พฤหัสบดี" data-mod="4"><span>วันพฤหัสบดี</span></label>
+        <label class="day-check"><input type="checkbox" class="day-cb" data-label="ศุกร์" data-mod="5"><span>วันศุกร์</span></label>
+        <label class="day-check"><input type="checkbox" class="day-cb" data-label="เสาร์" data-mod="6"><span>วันเสาร์</span></label>
+        <label class="day-check"><input type="checkbox" class="day-cb" data-label="อาทิตย์" data-mod="7"><span>วันอาทิตย์</span></label>
+      </div>
+
+      <div class="option-title" style="color:#38bdf8;">ประจำงวด</div>
+      <div class="draw-row">
+        <label class="draw-check"><input type="checkbox" class="draw-cb" data-label="งวดวันที่ 1" data-mod="1" checked><span>งวดวันที่ 1</span></label>
+        <label class="draw-check"><input type="checkbox" class="draw-cb" data-label="งวดวันที่ 16" data-mod="6"><span>งวดวันที่ 16</span></label>
+      </div>
+    </div>
+
+    <button class="big-btn btn-gold" onclick="calcLotto()">คำนวณเลขสวยงวดนี้</button>
+    <div class="result-box" id="lotto-out">กรอกตัวเลข ติ๊กเลือกวันและงวด แล้วกดคำนวณได้เลยครับ</div>
+  </div>
+
+  <div id="sec-dream" class="card hidden">
+    <textarea id="dream-input" rows="2" placeholder="พิมพ์ความฝันที่นี่..."></textarea>
+    <button class="big-btn btn-cyan" style="margin-top:10px;" onclick="calcDream()">ทำนายฝันเป็นตัวเลข</button>
+    <div class="result-box" id="dream-out">พิมพ์เรื่องราวที่ฝันแล้วกดทำนายได้เลยครับ</div>
+  </div>
+</div>
+
+<script>
+  function showSection(sec) {
+    document.getElementById('sec-lotto').classList.toggle('hidden', sec !== 'lotto');
+    document.getElementById('sec-dream').classList.toggle('hidden', sec !== 'dream');
+    document.getElementById('tab-lotto-btn').classList.toggle('active', sec === 'lotto');
+    document.getElementById('tab-dream-btn').classList.toggle('active', sec === 'dream');
+  }
+  function calcLotto() {
+    const p6 = document.getElementById('prev6').value.trim();
+    const p2 = document.getElementById('prev2').value.trim();
+    if (p6.length !== 6 || p2.length !== 2 || isNaN(p6) || isNaN(p2)) {
+      alert('กรุณากรอกเลข 6 หลัก และ 2 หลักให้ครบครับ'); return;
+    }
+    const days = Array.from(document.querySelectorAll('.day-cb:checked'));
+    const draws = Array.from(document.querySelectorAll('.draw-cb:checked'));
+    const daySum = days.reduce((s, el) => s + Number(el.dataset.mod || 0), 0);
+    const drawSum = draws.reduce((s, el) => s + Number(el.dataset.mod || 0), 0);
+    const d = p6.split('').map(Number);
+    const t = p2.split('').map(Number);
+    const s1 = (d[0] + d[2] + t[1] + daySum + drawSum) % 10;
+    const s2 = (d[3] + d[4] + t[0] + 1 + daySum) % 10;
+    const s3 = (d[1] + d[5] + 3 + drawSum) % 10;
+    const dayText = days.length ? days.map(el => el.dataset.label).join(', ') : 'ไม่ได้เลือกวัน';
+    const drawText = draws.length ? draws.map(el => el.dataset.label).join(', ') : 'ไม่ได้เลือกงวด';
+    document.getElementById('lotto-out').innerHTML =
+      `<b>เงื่อนไข:</b> ${dayText} • ${drawText}<br>` +
+      `<b>เลขเด่น:</b> <span style="color:#fbbf24;font-size:18px;font-weight:700;">${s1} - ${s2} - ${s3}</span><br>` +
+      `<b>2 ตัว:</b> ${s1}${s2}, ${s2}${s1}, ${s1}${s3}, ${s2}${s3}<br>` +
+      `<b>3 ตัว:</b> ${s1}${s2}${s3} / ${s3}${s2}${s1}`;
+  }
+  function calcDream() {
+    const txt = document.getElementById('dream-input').value.trim();
+    if (!txt) { alert('กรุณาพิมพ์ความฝันก่อนครับ'); return; }
+    let h = 0;
+    for (let i = 0; i < txt.length; i++) h = txt.charCodeAt(i) + ((h << 5) - h);
+    const n1 = Math.abs(h % 10), n2 = Math.abs((h >> 3) % 10), n3 = Math.abs((h >> 5) % 10);
+    document.getElementById('dream-out').innerHTML =
+      `<b>ความฝัน:</b> "${txt}"<br>` +
+      `<b>เลขนำโชค:</b> <span style="color:#2dd4bf;font-size:18px;font-weight:700;">${n1}${n2}, ${n2}${n3}, ${n1}${n2}${n3}</span>`;
+  }
+</script>
+</body>
+</html>
