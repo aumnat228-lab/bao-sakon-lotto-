@@ -56,7 +56,8 @@
       padding: 7px 8px; font-size: 12px; font-weight: 600; color: #bae6fd; cursor: pointer;
     }
     .draw-check input { accent-color: #38bdf8; width: 15px; height: 15px; }
-    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .field-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
     input[type="text"], textarea {
       width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #475569;
       font-size: 15px; outline: none; background: #090d1a; color: #f8fafc;
@@ -67,7 +68,11 @@
     }
     .formula-tag {
       display: inline-block; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px;
+      color: #7dd3fc; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px; margin-right: 4px;
+    }
+    .hundred-tag {
+      display: inline-block; background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde047; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px;
     }
     .hidden { display: none; }
   </style>
@@ -90,8 +95,25 @@
 
   <div id="sec-lotto" class="card">
     <div class="input-row">
-      <input type="text" id="prev6" maxlength="6" placeholder="รางวัลที่ 1 (6 หลัก)" value="645654">
-      <input type="text" id="prev2" maxlength="2" placeholder="2 ตัวล่าง" value="06" style="max-width:110px;">
+      <div style="flex:1;">
+        <div class="field-label">รางวัลที่ 1 (6 หลัก)</div>
+        <input type="text" id="prev6" maxlength="6" placeholder="6 หลัก" value="645654">
+      </div>
+      <div style="max-width:105px;">
+        <div class="field-label">2 ตัวล่าง</div>
+        <input type="text" id="prev2" maxlength="2" placeholder="2 ตัว" value="06">
+      </div>
+    </div>
+
+    <div class="input-row">
+      <div style="flex:1;">
+        <div class="field-label">เลขหน้า 3 ตัว (ครั้งที่ 1)</div>
+        <input type="text" id="front3" maxlength="3" placeholder="เช่น 257" value="257">
+      </div>
+      <div style="flex:1;">
+        <div class="field-label">เลขท้าย 3 ตัว (ครั้งที่ 1)</div>
+        <input type="text" id="back3" maxlength="3" placeholder="เช่น 136" value="136">
+      </div>
     </div>
 
     <div class="option-panel">
@@ -134,8 +156,11 @@
   function calcLotto() {
     const p6 = document.getElementById('prev6').value.trim();
     const p2 = document.getElementById('prev2').value.trim();
-    if (p6.length !== 6 || p2.length !== 2 || isNaN(p6) || isNaN(p2)) {
-      alert('กรุณากรอกเลข 6 หลัก และ 2 หลักให้ครบครับ'); return;
+    const f3 = document.getElementById('front3').value.trim();
+    const b3 = document.getElementById('back3').value.trim();
+    if (p6.length !== 6 || p2.length !== 2 || f3.length !== 3 || b3.length !== 3 ||
+        isNaN(p6) || isNaN(p2) || isNaN(f3) || isNaN(b3)) {
+      alert('กรุณากรอกเลข 6 หลัก, 2 ตัวล่าง, หน้า 3 ตัว และท้าย 3 ตัวให้ครบครับ'); return;
     }
     const days = Array.from(document.querySelectorAll('.day-cb:checked'));
     const draws = Array.from(document.querySelectorAll('.draw-cb:checked'));
@@ -143,12 +168,21 @@
     const drawSum = draws.reduce((s, el) => s + Number(el.dataset.mod || 0), 0);
     const d = p6.split('').map(Number);
     const t = p2.split('').map(Number);
+    const f = f3.split('').map(Number);
+    const b = b3.split('').map(Number);
 
-    // สูตรใหม่: หลักร้อย (d[3]) + หลักหน่วย (d[5]) ของรางวัลที่ 1
+    // สูตรร้อย + หน่วย ของรางวัลที่ 1
     const hundred = d[3];
     const unit = d[5];
     const huRaw = hundred + unit;
     const huDigit = huRaw % 10;
+
+    // สูตรหลักร้อย: หน้า 3 ตัว ครั้งที่ 1 (ร้อย+สิบ) และ ท้าย 3 ตัว ครั้งที่ 1 (ร้อย+หน่วย)
+    const frontSumRaw = f[0] + f[1];
+    const backSumRaw = b[0] + b[2];
+    const frontDigit = frontSumRaw % 10;
+    const backDigit = backSumRaw % 10;
+    const hundredMain = frontDigit === backDigit ? frontDigit : backDigit;
 
     const s1 = (d[0] + d[2] + t[1] + daySum + drawSum) % 10;
     const s2 = (d[3] + d[4] + t[0] + 1 + daySum) % 10;
@@ -158,12 +192,13 @@
     const drawText = draws.length ? draws.map(el => el.dataset.label).join(', ') : 'ไม่ได้เลือกงวด';
 
     document.getElementById('lotto-out').innerHTML =
-      `<div class="formula-tag">สูตรร้อย + หน่วย: ${hundred} + ${unit} = ${huRaw} → เด่น <b>${huDigit}</b></div><br>` +
+      `<div class="formula-tag">ร้อย+หน่วย: ${hundred}+${unit}=${huRaw} → <b>${huDigit}</b></div>` +
+      `<div class="hundred-tag">หลักร้อย หน้า1(${f[0]}+${f[1]}=${frontSumRaw}) / ท้าย1(${b[0]}+${b[2]}=${backSumRaw}) → เด่น <b>${hundredMain}</b></div><br>` +
       `<b>เงื่อนไข:</b> ${dayText} • ${drawText}<br>` +
-      `<b>เลขเด่นรวม:</b> <span style="color:#fbbf24;font-size:18px;font-weight:700;">${huDigit} | ${s1} - ${s2} - ${s3}</span><br>` +
-      `<b>คู่เด่นติดสูตร (${huDigit}):</b> <span style="color:#38bdf8;font-weight:600;">${huDigit}${s1}, ${huDigit}${s2}, ${huDigit}${s3}, ${s2}${huDigit}</span><br>` +
+      `<b>เลขเด่นรวม:</b> <span style="color:#fbbf24;font-size:18px;font-weight:700;">${hundredMain} | ${huDigit} - ${s1} - ${s2}</span><br>` +
+      `<b>คู่เด่นติดสูตร (${huDigit} / ${hundredMain}):</b> <span style="color:#38bdf8;font-weight:600;">${huDigit}${hundredMain}, ${hundredMain}${huDigit}, ${hundredMain}${s1}, ${huDigit}${s2}</span><br>` +
       `<b>2 ตัว:</b> ${s1}${s2}, ${s2}${s1}, ${s1}${s3}, ${s2}${s3}<br>` +
-      `<b>3 ตัว:</b> ${huDigit}${s1}${s2}, ${s1}${s2}${s3} / ${s3}${s2}${s1}`;
+      `<b>3 ตัว (นำหลักร้อย ${hundredMain}):</b> ${hundredMain}${s1}${s2}, ${hundredMain}${huDigit}${s3}, ${s1}${s2}${s3}`;
   }
   function calcDream() {
     const txt = document.getElementById('dream-input').value.trim();
